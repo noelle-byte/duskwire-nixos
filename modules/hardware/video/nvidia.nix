@@ -38,7 +38,8 @@ in
 
       modesetting.enable = true; # Modesetting is required.
 
-      package = config.boot.kernelPackages.nvidiaPackages.${nvidiaChannel};
+      # Select the branch before resolving the kernel-specific driver package.
+      branch = lib.mkDefault nvidiaChannel;
     };
     graphics = {
       enable = true;
