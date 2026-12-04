@@ -1,4 +1,4 @@
-{ config, lib, pkgs, inputs, ... }:
+{ lib, pkgs, inputs, ... }:
 let
   # Use Nyx's own pinned Nixpkgs for the matching signed kernel and its
   # NVIDIA userspace. Do not overlay or update the ordinary system.
@@ -19,12 +19,10 @@ in
   # systemd itself and the default EFI loader, which we want to preserve.
   chaotic.cachyos-eac.service.enable = true;
 
-  # The ordinary systemd-boot installation is untouched. A separate firmware
-  # entry for this file must be created once; it is not set as the default.
-  boot.loader.systemd-boot.extraInstallCommands = ''
-    install -Dm644 ${nyx.systemd-boot-cachyos-signed}/systemd-bootx64.efi.signed \
-      ${lib.escapeShellArg config.boot.loader.efi.efiSysMountPoint}/EFI/cachyos-eac/systemd-bootx64.efi
-  '';
+  # Track the vendor-signed EFI file in systemd-boot's normal ESP copy step.
+  # Register its separate firmware entry manually; leave the default intact.
+  boot.loader.systemd-boot.extraFiles."EFI/cachyos-eac/systemd-bootx64.efi" =
+    "${nyx.systemd-boot-cachyos-signed}/systemd-bootx64.efi.signed";
 
   environment.systemPackages = [
     pkgs.sbctl
