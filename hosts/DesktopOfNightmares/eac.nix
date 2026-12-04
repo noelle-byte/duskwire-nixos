@@ -3,6 +3,11 @@ let
   # Use Nyx's own pinned Nixpkgs for the matching signed kernel and its
   # NVIDIA userspace. Do not overlay or update the ordinary system.
   nyx = inputs.chaotic.unrestrictedPackages.x86_64-linux;
+  # Use the same Nixpkgs revision as Nyx's original launcher wrapper.
+  launcherPkgs = import inputs.chaotic.inputs.nixpkgs {
+    system = "x86_64-linux";
+    config.allowUnfree = true;
+  };
 in
 {
   imports = [
@@ -46,6 +51,6 @@ in
       "lsm=landlock,lockdown,yama,integrity,bpf"
     ];
 
-    environment.systemPackages = [ nyx.epic-games-launcher ];
+    environment.systemPackages = [ (launcherPkgs.callPackage ../../pkgs/epic-games-launcher.nix { }) ];
   };
 }
