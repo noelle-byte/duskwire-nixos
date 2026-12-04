@@ -6,6 +6,7 @@ in
   imports = [
     ./hardware-configuration.nix
     ./host-packages.nix
+    ./eac.nix
     ../../modules/profiles/nightmares-desktop.nix
     ../../modules/hardware/drives
     ../../modules/hardware/video/${vars.videoDriver}.nix
