@@ -22,7 +22,7 @@ in
   '';
 
   environment.systemPackages = [
-    nyx.sbctl
+    pkgs.sbctl
     pkgs.sbsigntool
     pkgs.efibootmgr
     pkgs.tpm2-tools
