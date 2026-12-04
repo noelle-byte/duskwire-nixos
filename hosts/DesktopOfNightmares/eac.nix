@@ -28,13 +28,13 @@ in
     pkgs.tpm2-tools
   ];
 
-  specialisation.eac.configuration = { config, lib, ... }: {
+  specialisation.eac.configuration = { lib, ... }: {
     # The parent explicitly selects Linux 6.18 and the latest proprietary
     # NVIDIA driver. Only override those choices in the EAC boot entry.
     boot.kernelPackages = lib.mkForce nyx.linuxPackages_cachyos-eac-bin;
     hardware.nvidia = {
       open = lib.mkForce true; # GTX 1660 SUPER is Turing
-      package = lib.mkForce config.boot.kernelPackages.nvidiaPackages.stable;
+      branch = lib.mkForce "stable";
     };
 
     boot.kernelParams = lib.mkAfter [
