@@ -26,7 +26,7 @@ in
 
   # Expose the public CA from the same verified package as the EFI image.
   # Enrollment is manual and specific to this machine's firmware.
-  environment.etc."secureboot/cachyos-eac-ca.crt".source =
+  environment.etc."cachyos-eac/cachyos-eac-ca.crt".source =
     nyx.systemd-boot-cachyos-signed.certificate;
 
   environment.systemPackages = [
