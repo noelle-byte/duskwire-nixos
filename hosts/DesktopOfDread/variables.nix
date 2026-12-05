@@ -21,8 +21,8 @@
 
   # Hardware
   hostname = "DesktopOfDread";
-  videoDriver = null; # Set to "nvidia", "amdgpu", or "intel" on the target machine
-  nvidiaChannel = "latest"; # stable, latest, beta, legacy_xxx
+  videoDriver = "nvidia"; # GeForce GTX 1050 (Pascal)
+  nvidiaChannel = "legacy_580"; # Pascal requires the 580-series proprietary driver
   bluetoothSupport = false; # Whether your motherboard supports bluetooth
   batterySupport = false; # Whether device has a battery (laptop)
 
