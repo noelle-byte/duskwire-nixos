@@ -16,6 +16,7 @@ in
   imports = [
     ./hardware-configuration.nix
     ./host-packages.nix
+    ./eac.nix
     ../../modules/profiles/nightmares-desktop.nix
   ] ++ lib.optional (vars.videoDriver != null)
     ../../modules/hardware/video/${vars.videoDriver}.nix;
