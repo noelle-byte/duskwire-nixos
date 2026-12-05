@@ -37,11 +37,10 @@ necessarily enabled on every host; each host's imports are the source of truth.
 | --- | --- | --- | --- |
 | `DesktopOfNightmares` | Main desktop | NVIDIA | No battery or Bluetooth support selected |
 | `LaptopOfDreams` | Laptop | AMD | Battery and Bluetooth support enabled |
-| `DesktopOfDread` | Second desktop, provisional | Not selected yet | Generated hardware, GPU, and boot method still need confirmation |
+| `DesktopOfDread` | Second desktop | NVIDIA GTX 1050 (580 legacy) | Xeon E3-1275 v5, 16 GB RAM, UEFI/NVMe; Linux 6.18 LTS |
 
-**DesktopOfDread is exported by the flake but is not ready to install.** Its
-hardware placeholder deliberately blocks system builds. Follow
-[its setup notes](hosts/DesktopOfDread/README.md) on that machine before installing.
+DesktopOfDread now has its own generated hardware configuration. Follow
+[its setup notes](hosts/DesktopOfDread/README.md) when deploying it on that machine.
 Never generate its hardware file from Nightmares or the laptop.
 
 Both desktops import `modules/profiles/nightmares-desktop.nix` and
