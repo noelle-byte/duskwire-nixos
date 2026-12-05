@@ -18,7 +18,7 @@ Its settings and generated hardware configuration are independent.
 
 The inherited NVIDIA module uses proprietary kernel modules because Pascal does
 not support the open NVIDIA kernel module. Connect the main monitor to the GTX
-1050 for the initial boot. Dread does not inherit Nightmares' EAC specialisation.
+1050 for the initial boot. Dread has its own EAC specialisation using the signed Pascal drivers.
 
 ## Deploy on the existing NixOS installation
 
@@ -48,6 +48,59 @@ menu if the new system does not start.
 After a disk replacement or fresh installation, regenerate
 `hardware-configuration.nix` on Dread and confirm its UUIDs, GPU and boot method.
 Do not copy the hardware configuration from another host.
+
+## Fortnite / Easy Anti-Cheat boot
+
+Dread's optional `eac` specialisation uses the same pinned Chaotic Nyx
+binary kernel and CachyOS-signed systemd-boot as Nightmares, but uses
+`hardware.nvidia.open = false` and `branch = "legacy_580"` to select the
+prebuilt signed Pascal modules. The ordinary Linux 6.18 boot is unchanged.
+The Epic launcher and upstream EAC socket/service are available in the
+specialisation. No foreign kernel modules are built for the EAC driver.
+
+Before changing firmware settings, check:
+
+```bash
+sudo bootctl status
+sudo sbctl status
+sudo sbctl list-enrolled-keys
+ls -l /dev/tpm*
+cat /sys/class/tpm/tpm0/tpm_version_major
+ls /sys/kernel/iommu_groups | wc -l
+cat /sys/class/dmi/id/board_vendor
+cat /sys/class/dmi/id/board_name
+df -h /boot
+```
+
+TPM 2.0, active VT-d/IOMMU, and a functioning Secure Boot chain are required.
+Confirm that the regular NixOS bootloader and kernel are signed and trusted
+before enabling Secure Boot. Keep a working generation and recovery USB.
+The public CachyOS EAC CA is supplied at
+`/etc/secureboot/cachyos-eac-ca.crt`; enroll that CA alongside the normal
+owner and firmware keys, using the appropriate firmware setup procedure.
+Do not copy private signing keys between machines, clear the TPM, or replace
+the vendor signature on the CachyOS loader or kernel. A separate firmware
+entry must point to `\\EFI\\cachyos-eac\\systemd-bootx64.efi` on Dread's ESP.
+The configuration deliberately does not change EFI variables or enroll keys
+automatically. Re-sign ordinary boot files after updates if their owner
+signatures change.
+
+After deployment, select the EAC specialisation and check the signed driver
+and security configuration before launching Fortnite:
+
+```bash
+uname -r
+nvidia-smi
+modinfo -F signer nvidia
+cat /sys/kernel/security/lockdown
+cat /sys/kernel/security/lsm
+sysctl kernel.kexec_load_disabled
+systemctl status easyanticheat_eos.socket --no-pager
+```
+
+See the [CachyOS EAC documentation](https://wiki.cachyos.org/configuration/easy_anti_cheat/)
+for the vendor's full requirements. Successful evaluation does not guarantee
+Epic's game-side checks will pass on this host.
 
 ## Prepare the optional 4 TB bulk storage drive
 
