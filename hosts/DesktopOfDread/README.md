@@ -76,7 +76,7 @@ TPM 2.0, active VT-d/IOMMU, and a functioning Secure Boot chain are required.
 Confirm that the regular NixOS bootloader and kernel are signed and trusted
 before enabling Secure Boot. Keep a working generation and recovery USB.
 The public CachyOS EAC CA is supplied at
-`/etc/secureboot/cachyos-eac-ca.crt`; enroll that CA alongside the normal
+`/etc/cachyos-eac/cachyos-eac-ca.crt`; enroll that CA alongside the normal
 owner and firmware keys, using the appropriate firmware setup procedure.
 Do not copy private signing keys between machines, clear the TPM, or replace
 the vendor signature on the CachyOS loader or kernel. A separate firmware
