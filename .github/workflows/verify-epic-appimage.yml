@@ -1,0 +1,22 @@
+name: Verify Epic AppImage pin
+on:
+  push:
+    branches: [fix/epic-launcher-0.130.0]
+permissions: {}
+jobs:
+  verify-appimage:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Fetch and hash the versioned official AppImage
+        shell: bash
+        run: |
+          set -euo pipefail
+          url='https://content-download-egs.distro.on.epicgames.com/Builds/EGLv2/0.130.0%2Bge0f031e/Linux/EpicGamesLauncher-x86_64.AppImage'
+          curl --fail --location --silent --show-error --retry 2 --max-time 180 --output "$RUNNER_TEMP/epic.AppImage" "$url"
+          file "$RUNNER_TEMP/epic.AppImage"
+          test "$(head -c 4 "$RUNNER_TEMP/epic.AppImage" | od -An -tx1 | tr -d ' \n')" = 7f454c46
+          wc -c "$RUNNER_TEMP/epic.AppImage"
+          printf 'sha256-'
+          openssl dgst -sha256 -binary "$RUNNER_TEMP/epic.AppImage" | openssl base64 -A
+          printf '\n'
