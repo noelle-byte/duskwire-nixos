@@ -26,6 +26,7 @@ let
       gh
       prismlauncher
       davinci-resolve
+      unsloth-desktop
     ])
     ++ [
       chatgptPkgs.chatgpt
