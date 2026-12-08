@@ -1,0 +1,29 @@
+name: Verify Epic update
+on:
+  push:
+    branches: [fix/epic-launcher-self-updates]
+permissions: {}
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Resolve and verify official Linux launcher
+        shell: bash
+        run: |
+          set -euo pipefail
+          endpoint='https://launcher-public-service-prod06.ol.epicgames.com/launcher/api/installer/download/EpicGamesLauncher-x86_64.AppImage'
+          resolved="$(curl --proto '=https' --proto-redir '=https' --fail --location --silent --show-error --head --output /dev/null --write-out '%{url_effective}' --max-time 30 "$endpoint")"
+          printf 'RESOLVED=%s\n' "$resolved"
+          case "$resolved" in
+            https://content-download-egs.distro.on.epicgames.com/Builds/EGLv2/*/Linux/EpicGamesLauncher-x86_64.AppImage*) ;;
+            *) exit 1 ;;
+          esac
+          curl --proto '=https' --proto-redir '=https' --fail --location --silent --show-error --max-time 180 --output "$RUNNER_TEMP/epic.AppImage" "$resolved"
+          file "$RUNNER_TEMP/epic.AppImage"
+          printf 'MAGIC='
+          od -An -tx1 -N12 "$RUNNER_TEMP/epic.AppImage"
+          wc -c "$RUNNER_TEMP/epic.AppImage"
+          printf 'sha256-'
+          openssl dgst -sha256 -binary "$RUNNER_TEMP/epic.AppImage" | openssl base64 -A
+          printf '\n'
