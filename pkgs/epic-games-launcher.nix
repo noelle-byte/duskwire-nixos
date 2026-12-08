@@ -1,29 +1,43 @@
-# Temporary version pin while Chaotic-Nyx's launcher manifest catches up.
-# Based on chaotic-cx/nyx's Epic Games Launcher AppImage wrapper.
-{ lib, appimageTools, fetchurl }:
+# Keep a verified initial AppImage and desktop integration in the Nix
+# store, but let the user-local launcher follow Epic's mandatory updates.
+{ lib, appimageTools, appimage-run, fetchurl, writeShellApplication, symlinkJoin, coreutils, curl, util-linux }:
 let
   pname = "epic-games-launcher";
-  version = "0.130.0+ge0f031e";
+  version = "0.131.0+g4f9ec1e";
+  url = "https://content-download-egs.distro.on.epicgames.com/Builds/EGLv2/0.131.0%2Bg4f9ec1e/Linux/EpicGamesLauncher-x86_64.AppImage";
   src = fetchurl {
-    url = "https://content-download-egs.distro.on.epicgames.com/Builds/EGLv2/0.130.0%2Bge0f031e/Linux/EpicGamesLauncher-x86_64.AppImage";
-    hash = "sha256-90JImWtCgARa4uLMTEXJhZRioAm7LFW39KMuJ3DqYT4=";
+    inherit url;
+    hash = "sha256-+5pDoUDrcXd1MKoAfrYYCLF8iLGzSFmlhq8L4T80YWY=";
   };
   contents = appimageTools.extract { inherit pname version src; };
+  # Match the previous wrapper's FHS dependencies.
+  runner = appimage-run.override {
+    extraPkgs = pkgs: [ pkgs.python3 pkgs.gnutls ];
+  };
+  launcher = writeShellApplication {
+    name = pname;
+    runtimeInputs = [ coreutils curl util-linux ];
+    text = ''
+      export EPIC_SEED=${lib.escapeShellArg (toString src)}
+      export EPIC_SEED_URL=${lib.escapeShellArg url}
+      export EPIC_APPIMAGE_RUN=${lib.escapeShellArg ("${runner}/bin/appimage-run")}
+    '' + builtins.readFile ./epic-games-launcher.sh;
+  };
 in
-appimageTools.wrapType2 {
-  inherit pname version src;
-  extraPkgs = pkgs: [ pkgs.python3 pkgs.gnutls ];
-  extraInstallCommands = ''
+symlinkJoin {
+  name = "${pname}-${version}";
+  paths = [ launcher ];
+  postBuild = ''
     install -Dm644 ${contents}/epic-games-launcher.desktop "$out/share/applications/epic-games-launcher.desktop"
     substituteInPlace "$out/share/applications/epic-games-launcher.desktop" \
       --replace-fail 'Exec=EpicGamesLauncher' 'Exec=epic-games-launcher'
     cp -r ${contents}/usr/share/icons "$out/share/"
   '';
   meta = {
-    description = "Epic Games Launcher for Linux";
+    description = "Epic Games Launcher for Linux (user-local updates)";
     homepage = "https://launcher.epicgames.com/";
     license = lib.licenses.unfree;
-    mainProgram = "epic-games-launcher";
+    mainProgram = pname;
     platforms = [ "x86_64-linux" ];
     sourceProvenance = with lib.sourceTypes; [ binaryNativeCode ];
   };
