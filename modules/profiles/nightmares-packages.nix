@@ -6,6 +6,12 @@ let
     config.allowUnfree = true;
   };
   
+  # Unsloth Desktop is newer than our main Nixpkgs pin. Reuse the
+  # already-locked Nixpkgs revision used by Chaotic Nyx.
+  unslothPkgs = import inputs.chaotic.inputs.nixpkgs {
+    system = pkgs.stdenv.hostPlatform.system;
+  };
+
   analysisPkgs = with pkgs; [
     binwalk
     ghidra
@@ -26,10 +32,10 @@ let
       gh
       prismlauncher
       davinci-resolve
-      unsloth-desktop
     ])
     ++ [
       chatgptPkgs.chatgpt
+      unslothPkgs.unsloth-desktop
     ]
     ++ analysisPkgs;
 }
